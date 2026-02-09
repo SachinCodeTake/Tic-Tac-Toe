@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<!--
+Created using JS Bin
+http://jsbin.com
+
+Copyright (c) 2025 by anonymous (http://jsbin.com/teredobife/1/edit)
+
+Released under the MIT license: http://jsbin.mit-license.org
+-->
+<meta name="robots" content="noindex">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f7f7f7;
+            color: #333;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            transition: background 0.3s ease;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .tabs button {
+            flex: 1;
+            padding: 12px;
+            margin: 0 5px;
+            border: none;
+            background: #eee;
+            color: #444;
+            cursor: pointer;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .tabs button.active {
+            background: #4285f4;
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+            margin-bottom: 25px;
+        }
+
+        .tab-content input,
+        .tab-content select,
+        .tab-content button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+
+        .tab-content input:focus,
+        .tab-content select:focus {
+            border-color: #4285f4;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: #f9f9f9;
+            border: 2px solid #ddd;
+            font-size: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .cell:hover {
+            background: #e6e6e6;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        .dark-mode {
+            background-color: #333;
+            color: #ddd;
+        }
+
+        .dark-mode .container {
+            background-color: #444;
+        }
+
+        .dark-mode .tabs button.active {
+            background: #3367d6;
+        }
+
+        .dark-mode .tabs button {
+            color: #ddd;
+        }
+
+        .dark-mode .status p, .dark-mode .score p {
+            color: #ddd;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            margin-top: 15px;
+            color: #333;
+        }
+
+        .score {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            font-size: 1.1rem;
+        }
+
+        .player {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .player p {
+            margin-bottom: 10px;
+        }
+
+        .hidden {
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="game-container">
+        <header>
+            <h1>Tic Tac Toe</h1>
+        </header>
+
+        <div class="tabs">
+            <button class="active" id="game-mode-tab">Game Mode</button>
+            <button id="player-tab">Player Selection</button>
+            <button id="theme-tab">Theme Mode</button>
+            <button id="start-game-tab">Start Game</button>
+        </div>
+
+        <!-- Game Mode -->
+        <div id="game-settings" class="tab-content">
+            <h2>Choose Game Mode</h2>
+            <select id="game-mode">
+                <option value="human-vs-human">Human vs Human</option>
+                <option value="human-vs-computer">Human vs Computer</option>
+            </select>
+        </div>
+
+        <!-- Player Selection -->
+        <div id="player-settings" class="tab-content">
+            <h2>Select Players</h2>
+            <input type="text" id="player1" placeholder="Player 1 Name">
+            <input type="text" id="player2" placeholder="Player 2 Name">
+        </div>
+
+        <!-- Theme Mode -->
+        <div id="theme-settings" class="tab-content">
+            <h2>Choose Theme</h2>
+            <select id="theme-select">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+
+        <!-- Start Game -->
+        <div id="start-game-settings" class="tab-content">
+            <button id="start-game-btn">Start Game</button>
+        </div>
+
+        <!-- Game Board -->
+        <div class="game-board" id="game-board" style="display:none;">
+            <div class="cell" data-id="0"></div>
+            <div class="cell" data-id="1"></div>
+            <div class="cell" data-id="2"></div>
+            <div class="cell" data-id="3"></div>
+            <div class="cell" data-id="4"></div>
+            <div class="cell" data-id="5"></div>
+            <div class="cell" data-id="6"></div>
+            <div class="cell" data-id="7"></div>
+            <div class="cell" data-id="8"></div>
+        </div>
+
+        <div class="status">
+            <p id="status-text">Enter names and start the game!</p>
+        </div>
+        
+        <div class="score">
+            <div class="player">
+                <p id="player1-name">Player 1: <span id="player1-score">0</span></p>
+                <p id="player2-name">Player 2: <span id="player2-score">0</span></p>
+            </div>
+            <div>
+                <p id="competition-score">Competition: <span id="competition-x">0</span> - <span id="competition-o">0</span></p>
+                <p id="competition-ties">Ties: <span id="competition-ties-count">0</span></p>
+            </div>
+        </div>
+
+        <footer>
+            ©️ 2025 TechOver | Tic Tac Toe<br>
+            Software Architect: Sachin Sheth
+        </footer>
+
+        <div id="timer" class="timer"></div>
+    </div>
+
+    <script>
+        const gameModeTab = document.getElementById('game-mode-tab');
+        const playerTab = document.getElementById('player-tab');
+        const themeTab = document.getElementById('theme-tab');
+        const startGameTab = document.getElementById('start-game-tab');
+        
+        const gameSettings = document.getElementById('game-settings');
+        const playerSettings = document.getElementById('player-settings');
+        const themeSettings = document.getElementById('theme-settings');
+        const startGameSettings = document.getElementById('start-game-settings');
+        
+        const gameBoard = document.getElementById('game-board');
+        const cells = document.querySelectorAll('.cell');
+        const timerElement = document.getElementById('timer');
+
+        let currentPlayer = 'X';
+        let gameBoardState = Array(9).fill('');
+        let isGameActive = false;
+        let player1Name = '';
+        let player2Name = '';
+        let scoreX = 0;
+        let scoreO = 0;
+        let competitionX = 0;
+        let competitionO = 0;
+        let ties = 0;
+        let timer;
+        let timerInterval;
+
+        let isComputerTurn = false;
+
+        const switchTab = (tab) => {
+            document.querySelectorAll('.tab-content').forEach(tabContent => {
+                tabContent.style.display = 'none';
+            });
+            tab.style.display = 'block';
+        };
+
+        gameModeTab.addEventListener('click', () => {
+            switchTab(gameSettings);
+            gameModeTab.classList.add('active');
+            playerTab.classList.remove('active');
+            themeTab.classList.remove('active');
+            startGameTab.classList.remove('active');
+        });
+
+        playerTab.addEventListener('click', () => {
+            switchTab(playerSettings);
+            playerTab.classList.add('active');
+            gameModeTab.classList.remove('active');
+            themeTab.classList.remove('active');
+            startGameTab.classList.remove('active');
+        });
+
+        themeTab.addEventListener('click', () => {
+            switchTab(themeSettings);
+            themeTab.classList.add('active');
+            gameModeTab.classList.remove('active');
+            playerTab.classList.remove('active');
+            startGameTab.classList.remove('active');
+        });
+
+        startGameTab.addEventListener('click', () => {
+            switchTab(startGameSettings);
+            startGameTab.classList.add('active');
+            gameModeTab.classList.remove('active');
+            playerTab.classList.remove('active');
+            themeTab.classList.remove('active');
+        });
+
+        document.getElementById('theme-select').addEventListener('change', () => {
+            if (document.getElementById('theme-select').value === 'dark') {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+        });
+
+        document.getElementById('game-mode').addEventListener('change', () => {
+            if (document.getElementById('game-mode').value === 'human-vs-computer') {
+                document.getElementById('player2').value = 'Computer'; // Auto-generate Computer name
+                isComputerTurn = false; // Start with Player X (Human)
+            }
+        });
+
+        // Handle short press to start game
+        document.getElementById('start-game-btn').addEventListener('click', function() {
+            player1Name = document.getElementById('player1').value.trim();
+            player2Name = document.getElementById('player2').value.trim() || 'Player 2';
+
+            if (!player1Name) {
+                document.getElementById('status-text').textContent = 'Player 1 name is required!';
+                return;
+            }
+
+            resetGame();
+            gameBoard.style.display = 'grid';
+            startGameSettings.style.display = 'none';
+            document.getElementById('status-text').textContent = `${player1Name}'s Turn (X)`;
+            startTimer();
+        });
+
+        const startTimer = () => {
+            let timeLeft = 10; // Starting timer value in seconds
+            updateTimerDisplay(timeLeft);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay(timeLeft);
+
+                if (timeLeft === 0) {
+                    clearInterval(timerInterval);
+                    switchPlayer();
+                }
+            }, 1000);
+        };
+
+        const updateTimerDisplay = (timeLeft) => {
+            if (currentPlayer === 'X') {
+                document.getElementById('player1-name').innerHTML = `${player1Name}: <span id="player1-score">${scoreX}</span> (${timeLeft}s)`;
+            } else {
+                document.getElementById('player2-name').innerHTML = `${player2Name}: <span id="player2-score">${scoreO}</span> (${timeLeft}s)`;
+            }
+        };
+
+        const stopTimer = () => {
+            clearInterval(timerInterval);
+        };
+
+        const switchPlayer = () => {
+            if (currentPlayer === 'X') {
+                currentPlayer = 'O';
+                document.getElementById('status-text').textContent = `${player2Name}'s Turn (O)`;
+                if (document.getElementById('game-mode').value === 'human-vs-computer') {
+                    isComputerTurn = true;
+                    setTimeout(computerMove, 500); // Delay for computer's move
+                }
+            } else {
+                currentPlayer = 'X';
+                document.getElementById('status-text').textContent = `${player1Name}'s Turn (X)`;
+            }
+        };
+
+        const checkWin = () => {
+            const winningCombinations = [
+                [0, 1, 2],
+                [3, 4, 5],
+                [6, 7, 8],
+                [0, 3, 6],
+                [1, 4, 7],
+                [2, 5, 8],
+                [0, 4, 8],
+                [2, 4, 6]
+            ];
+
+            return winningCombinations.some(combination => {
+                const [a, b, c] = combination;
+                return gameBoardState[a] && gameBoardState[a] === gameBoardState[b] && gameBoardState[a] === gameBoardState[c];
+            });
+        };
+
+        const endGame = (message) => {
+            document.getElementById('status-text').textContent = message;
+            stopTimer();
+            isGameActive = false;
+
+            if (message.includes('X')) scoreX++;
+            if (message.includes('O')) scoreO++;
+
+            if (message.includes("tie")) {
+                ties++;
+            }
+
+            updateScore();
+            updateCompetition();
+        };
+
+        const updateScore = () => {
+            document.getElementById('player1-score').textContent = scoreX;
+            document.getElementById('player2-score').textContent = scoreO;
+        };
+
+        const updateCompetition = () => {
+            document.getElementById('competition-x').textContent = scoreX;
+            document.getElementById('competition-o').textContent = scoreO;
+            document.getElementById('competition-ties-count').textContent = ties;
+        };
+
+        const resetGame = () => {
+            gameBoardState = Array(9).fill('');
+            cells.forEach(cell => cell.textContent = '');
+            isGameActive = true;
+            currentPlayer = 'X';
+            updateScore();
+        };
+
+        cells.forEach(cell => {
+            cell.addEventListener('click', () => {
+                if (gameBoardState[cell.dataset.id] !== '' || !isGameActive || (currentPlayer === 'O' && isComputerTurn)) {
+                    return;
+                }
+
+                gameBoardState[cell.dataset.id] = currentPlayer;
+                cell.textContent = currentPlayer;
+                if (checkWin()) {
+                    endGame(`${currentPlayer} Wins!`);
+                } else if (!gameBoardState.includes('')) {
+                    endGame('It\'s a Tie!');
+                } else {
+                    switchPlayer();
+                }
+            });
+        });
+
+        const computerMove = () => {
+            const availableMoves = gameBoardState.map((curr, index) => {
+                if (curr === '') return index;
+            }).filter(index => index !== undefined);
+
+            const move = availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            gameBoardState[move] = 'O';
+            cells[move].textContent = 'O';
+
+            if (checkWin()) {
+                endGame('Computer Wins!');
+            } else if (!gameBoardState.includes('')) {
+                endGame('It\'s a Tie!');
+            } else {
+                switchPlayer();
+            }
+        };
+    </script>
+</body>
+</html>
